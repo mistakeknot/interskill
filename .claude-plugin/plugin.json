@@ -14,6 +14,7 @@
     "tdd"
   ],
   "skills": [
+    "./skills/aleph-skill",
     "./skills/skill",
     "./skills/audit"
   ]
