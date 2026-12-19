@@ -47,10 +47,11 @@ def test_aleph_skill_and_shims_contract(skills_dir):
     assert full.is_file() and compact.is_file() and checklist.is_file()
     assert len(full.read_bytes()) <= 6144
     assert len(compact.read_bytes()) <= 2048
-    for p in (full, compact):
+    for p in (full, compact, checklist):
         txt = p.read_text(encoding="utf-8")
         assert not re.search(r"/(?:home|Users|root)/[A-Za-z0-9._-]+/", txt)
-        for target in re.findall(r"\[[^\]]+\]\(([^)#]+)\)", txt):
+        unquoted = re.sub(r"```.*?```", "", txt, flags=re.DOTALL)
+        for target in re.findall(r"\[[^\]]+\]\(([^)#]+)\)", unquoted):
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
             assert (p.parent / target).resolve().is_file(), f"Broken link in {p.name}: {target}"

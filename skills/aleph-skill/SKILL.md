@@ -16,7 +16,7 @@ Create, modernize, and audit agent skills and slash commands across Claude Code,
 
 ## Sylveste / `Aleph*` Skill Standards
 
-1. **Naming & Layout:** Name modernized skills `aleph-<domain>` in `skills/aleph-<domain>/SKILL.md` (with `SKILL-compact.md`). Use `commands/<name>.md` only for thin single-file workflows, and NEVER give a skill directory the same basename as a command stem in the same plugin (command shadows skill).
+1. **Naming & Layout:** Name modernized skills `aleph-<domain>` in `skills/aleph-<domain>/SKILL.md` (with `SKILL-compact.md`). Use `commands/<name>.md` only for thin single-file workflows, and avoid giving a skill directory and a command file the same basename in one plugin (name collisions cause ambiguous host routing).
 2. **Progressive Disclosure & Budgets:**
    - Keep `SKILL.md` thin (`≤4–6 KB`, max `≤8 KB` for complex multi-mode routers) and `SKILL-compact.md` `≤2 KB` (`2,048 B`).
    - Move detailed prompts, schemas, rubrics, and edge-case tables one level deep into `references/` — never deeply nested.
@@ -37,9 +37,10 @@ Create, modernize, and audit agent skills and slash commands across Claude Code,
    - **GREEN:** Load the skill and verify compliance under the same pressure.
    - **REFACTOR:** Plug remaining loopholes and add automated structural/eval guards.
 
-## `audit` Mode
+## `audit` Mode & Optional Intermesh Manifest Validation
 
-Load [references/audit-checklist.md](references/audit-checklist.md) and evaluate frontmatter, content quality, anti-patterns, instruction-writing discipline, live CLI accuracy, and `Aleph*` budgets; report findings grouped by severity with exact file:line fixes.
+- Load [references/audit-checklist.md](references/audit-checklist.md) and evaluate frontmatter, content quality, anti-patterns, instruction-writing discipline, live CLI accuracy, and `Aleph*` budgets; report findings grouped by severity with exact file:line fixes.
+- **Optional Intermesh validation (both `create` and `audit`):** When authoring or auditing a plugin with `intermesh.yaml`, check `command -v intermesh >/dev/null 2>&1` and run `intermesh manifest validate <path>/intermesh.yaml`. If Intermesh is unavailable, skip manifest validation with a brief note rather than blocking.
 
 ## Legacy Compatibility
 
