@@ -35,7 +35,15 @@ Create, modernize, and audit agent skills and slash commands across Claude Code,
 4. **TDD Pressure Test ([testing-skills-with-subagents.md](../skill/references/testing-skills-with-subagents.md)):**
    - **RED:** Run a subagent on a realistic pressure scenario *without* the skill; record exact rationalizations/deviations.
    - **GREEN:** Load the skill and verify compliance under the same pressure.
-   - **REFACTOR:** Plug remaining loopholes and add automated structural/eval guards.
+   - **REFACTOR:** Plug remaining loopholes and add automated structural/eval guards (see [Planted-Inversion Test Rule](#planted-inversion-test-rule)).
+
+## Planted-Inversion Test Rule
+
+Every structural or eval test protecting a safety, authority, or fail-closed guardrail in a `SKILL.md` or reference MUST enforce the rule's meaning, not token presence:
+
+- **Assert the meaning-preserving clause:** Guardrail tests MUST assert the **meaning-preserving clause** (whole rule, polarity, or forbidden inverse), NEVER isolated keyword presence (`"INCOMPLETE" in text and "PASS" in text` still passes when the guardrail is flipped).
+- **Require a planted-inversion control:** Include at least one **planted-inversion control** — via an assertion helper on an in-memory mutated string (preferred for permanent regression tests) or a verified temporary mutation — proving that inverting or weakening the guardrail (e.g., flipping `INCOMPLETE`/`PASS`, dropping a mandatory case, or turning a prohibition into permission) causes the test to **FAIL**.
+- **Audit check:** During `audit` mode, verify guardrail tests against this rule per [references/audit-checklist.md](references/audit-checklist.md#instruction-writing).
 
 ## `audit` Mode & Optional Intermesh Manifest Validation
 
