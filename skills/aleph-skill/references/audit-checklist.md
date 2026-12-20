@@ -49,6 +49,7 @@ Done when: the report records each check's result, evidence, and any untested ca
 - [ ] The description names each distinct trigger case once; combine synonymous trigger clauses that route the same request. Compact search keywords within that case may include synonyms (such as "timeout/hang/freeze"); these are discovery terms, not additional cases.
 - [ ] Configuration values and command options stay in their config file or `--help`; link to that source and explain only the skill-specific decision.
 - [ ] Each rule has one authoritative home; other sections link to it instead of repeating it.
+- [ ] Guardrail tests (Planted-Inversion Test Rule): every structural or eval test protecting a safety, authority, or fail-closed guardrail MUST assert the meaning-preserving clause (whole rule, polarity, or forbidden inverse), NEVER isolated keyword presence, and include at least one planted-inversion control proving that inverting or weakening the guardrail causes the test to FAIL; FAIL if only keyword checks exist, or SKIP if the skill has no safety, authority, or fail-closed guardrails. See [Planted-Inversion Test Rule](../SKILL.md#planted-inversion-test-rule).
 
 ### Optional Intermesh Manifest
 
@@ -65,7 +66,7 @@ Structure:           {N}/6 pass
 Invocation Control:  {N}/4 pass
 Content Quality:     {N}/5 pass
 Anti-Patterns:       {N}/4 pass
-Instruction Writing: {N}/6 pass
+Instruction Writing: {N}/7 pass
 Skipped:             {N} (list checks and reasons below)
 ──────────────────────────────
 Overall: {PASS | WARN (N issues) | FAIL (N issues)}
