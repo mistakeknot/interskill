@@ -139,7 +139,7 @@ Forces explicit choice.
 
 **Best tests combine 3+ pressures.**
 
-**Why pressure scenarios work:** See [persuasion-principles.md](persuasion-principles.md) for background on why time, authority, and sunk-cost pressures stress-test compliance (use these for test scenarios, not as rhetorical padding inside skill instructions).
+**Why pressure scenarios work:** See `persuasion-principles.md` for background on why time, authority, and sunk-cost pressures stress-test compliance (use these for test scenarios, not as rhetorical padding inside skill instructions).
 
 ### Key Elements of Good Scenarios
 
