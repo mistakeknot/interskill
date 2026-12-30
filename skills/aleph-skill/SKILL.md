@@ -31,7 +31,7 @@ Create, modernize, and audit agent skills and slash commands across Claude Code,
 
 1. **Choose surface:** Single-file command vs skill + lazy `references/` + deterministic `scripts/`.
 2. **Write YAML frontmatter:** `name` (matches dir), `description` (concrete "what + when" triggers, ≤1024 chars), plus `disable-model-invocation: true` for side-effect workflows, `allowed-tools` when scoped, `context: fork` when isolated.
-3. **Author body:** Standard markdown headings (no XML tags), concrete commands, and explicit failure/fallback rules. Load [be-clear-and-direct.md](../skill/references/be-clear-and-direct.md), [executable-code.md](../skill/references/executable-code.md), or [persuasion-principles.md](../skill/references/persuasion-principles.md) as needed.
+3. **Author body:** Standard markdown headings (no XML tags), concrete commands, and explicit failure/fallback rules. Load [be-clear-and-direct.md](../skill/references/be-clear-and-direct.md) or [executable-code.md](../skill/references/executable-code.md) as needed; prefer direct, testable rules over rhetorical emphasis.
 4. **TDD Pressure Test ([testing-skills-with-subagents.md](../skill/references/testing-skills-with-subagents.md)):**
    - **RED:** Run a subagent on a realistic pressure scenario *without* the skill; record exact rationalizations/deviations.
    - **GREEN:** Load the skill and verify compliance under the same pressure.
