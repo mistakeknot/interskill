@@ -561,3 +561,58 @@ def test_planted_inversion_rule_and_negative_controls(skills_dir):
                 _assert_planted_inversion_rule(
                     mutated, label=label, doc_kind=doc_kind
                 )
+
+
+_PERSUASION_REQUIRED_VERBATIM_LINES = (
+    "- Use sparingly - can feel manipulative",
+    "- Rarely needed in skills",
+    "- Almost always (other principles more effective)",
+    "- **DON'T USE for compliance**",
+    "- Conflicts with honest feedback culture",
+    "- Creates sycophancy",
+    "- Always for discipline enforcement",
+    "| Discipline-enforcing | Liking, Reciprocity |",
+    "| Guidance/technique | Heavy authority |",
+    "| Collaborative | Authority, Liking |",
+    "| Reference | All persuasion |",
+    "- **Am I combining too many?** (Don't use all seven)",
+    "## Ethical Use",
+    "**Legitimate:**",
+    "- Ensuring critical practices are followed",
+    "- Creating effective documentation",
+    "- Preventing predictable failures",
+    "**Illegitimate:**",
+    "- Manipulating for personal gain",
+    "- Creating false urgency",
+    "- Guilt-based compliance",
+    "**The test:** Would this technique serve the user's genuine interests if they fully understood it?",
+)
+
+
+def _assert_persuasion_ethical_limits(text: str) -> None:
+    lines = set(text.splitlines())
+    for required in _PERSUASION_REQUIRED_VERBATIM_LINES:
+        assert required in lines, (
+            f"persuasion-principles.md missing verbatim protective line: {required!r}"
+        )
+
+
+def test_persuasion_principles_preserves_verbatim_ethical_and_avoid_limits(
+    skills_dir: Path,
+) -> None:
+    """Protect every verbatim ethical, reciprocity, liking, and per-type avoid limit."""
+    ref = skills_dir / "skill" / "references" / "persuasion-principles.md"
+    assert ref.is_file(), f"Missing {ref}"
+    text = ref.read_text(encoding="utf-8")
+    _assert_persuasion_ethical_limits(text)
+
+    # Planted-inversion controls: dropping or altering any kept line must fail.
+    for required in _PERSUASION_REQUIRED_VERBATIM_LINES:
+        dropped = text.replace(required + "\n", "", 1)
+        assert dropped != text, f"drop mutation was a no-op for {required!r}"
+        with pytest.raises(AssertionError):
+            _assert_persuasion_ethical_limits(dropped)
+        altered = text.replace(required, required + " (optional)", 1)
+        assert altered != text, f"alter mutation was a no-op for {required!r}"
+        with pytest.raises(AssertionError):
+            _assert_persuasion_ethical_limits(altered)
