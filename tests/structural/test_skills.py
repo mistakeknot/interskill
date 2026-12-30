@@ -563,56 +563,167 @@ def test_planted_inversion_rule_and_negative_controls(skills_dir):
                 )
 
 
-_PERSUASION_REQUIRED_VERBATIM_LINES = (
-    "- Use sparingly - can feel manipulative",
-    "- Rarely needed in skills",
-    "- Almost always (other principles more effective)",
-    "- **DON'T USE for compliance**",
-    "- Conflicts with honest feedback culture",
-    "- Creates sycophancy",
-    "- Always for discipline enforcement",
-    "| Discipline-enforcing | Liking, Reciprocity |",
-    "| Guidance/technique | Heavy authority |",
-    "| Collaborative | Authority, Liking |",
-    "| Reference | All persuasion |",
-    "- **Am I combining too many?** (Don't use all seven)",
-    "## Ethical Use",
-    "**Legitimate:**",
-    "- Ensuring critical practices are followed",
-    "- Creating effective documentation",
-    "- Preventing predictable failures",
-    "**Illegitimate:**",
-    "- Manipulating for personal gain",
-    "- Creating false urgency",
-    "- Guilt-based compliance",
-    "**The test:** Would this technique serve the user's genuine interests if they fully understood it?",
+_PERSUASION_REQUIRED_BLOCKS = (
+    (
+        "reciprocity",
+        "### Reciprocity",
+        "\n".join(
+            [
+                "### Reciprocity",
+                "**What it is:** Obligation to return benefits received.",
+                "",
+                "**How it works:**",
+                "- Use sparingly - can feel manipulative",
+                "- Rarely needed in skills",
+                "",
+                "**When to avoid:**",
+                "- Almost always (other principles more effective)",
+            ]
+        ),
+    ),
+    (
+        "liking",
+        "### Liking",
+        "\n".join(
+            [
+                "### Liking",
+                "**What it is:** Preference for cooperating with those we like.",
+                "",
+                "**How it works:**",
+                "- **DON'T USE for compliance**",
+                "- Conflicts with honest feedback culture",
+                "- Creates sycophancy",
+                "",
+                "**When to avoid:**",
+                "- Always for discipline enforcement",
+            ]
+        ),
+    ),
+    (
+        "limits-by-skill-type",
+        "## Limits by Skill Type",
+        "\n".join(
+            [
+                "## Limits by Skill Type",
+                "",
+                "| Skill Type | Avoid |",
+                "|------------|-------|",
+                "| Discipline-enforcing | Liking, Reciprocity |",
+                "| Guidance/technique | Heavy authority |",
+                "| Collaborative | Authority, Liking |",
+                "| Reference | All persuasion |",
+                "",
+                "- **Am I combining too many?** (Don't use all seven)",
+            ]
+        ),
+    ),
+    (
+        "ethical-use",
+        "## Ethical Use",
+        "\n".join(
+            [
+                "## Ethical Use",
+                "",
+                "**Legitimate:**",
+                "- Ensuring critical practices are followed",
+                "- Creating effective documentation",
+                "- Preventing predictable failures",
+                "",
+                "**Illegitimate:**",
+                "- Manipulating for personal gain",
+                "- Creating false urgency",
+                "- Guilt-based compliance",
+                "",
+                "**The test:** Would this technique serve the user's genuine interests if they fully understood it?",
+            ]
+        ),
+    ),
 )
 
 
 def _assert_persuasion_ethical_limits(text: str) -> None:
-    lines = set(text.splitlines())
-    for required in _PERSUASION_REQUIRED_VERBATIM_LINES:
-        assert required in lines, (
-            f"persuasion-principles.md missing verbatim protective line: {required!r}"
+    """Assert each protective section appears once, verbatim, with exact boundaries."""
+    for name, heading, block in _PERSUASION_REQUIRED_BLOCKS:
+        heading_matches = re.findall(
+            rf"(?m)^{re.escape(heading)}[ \t]*$",
+            text,
+        )
+        assert len(heading_matches) == 1, (
+            f"persuasion-principles.md must contain {heading!r} exactly once "
+            f"(found {len(heading_matches)})"
+        )
+        exact_matches = re.findall(
+            r"(?:\A|\n)" + re.escape(block) + r"(?:\n\n#{2,3} |\n?\Z)",
+            text,
+        )
+        assert len(exact_matches) == 1, (
+            f"persuasion-principles.md must contain contiguous verbatim block "
+            f"{name!r} exactly once with no extra text before the next heading "
+            f"(found {len(exact_matches)})"
         )
 
 
 def test_persuasion_principles_preserves_verbatim_ethical_and_avoid_limits(
     skills_dir: Path,
 ) -> None:
-    """Protect every verbatim ethical, reciprocity, liking, and per-type avoid limit."""
+    """Protect Reciprocity, Liking, Limits by Skill Type, and Ethical Use as exact blocks."""
     ref = skills_dir / "skill" / "references" / "persuasion-principles.md"
     assert ref.is_file(), f"Missing {ref}"
     text = ref.read_text(encoding="utf-8")
     _assert_persuasion_ethical_limits(text)
 
-    # Planted-inversion controls: dropping or altering any kept line must fail.
-    for required in _PERSUASION_REQUIRED_VERBATIM_LINES:
-        dropped = text.replace(required + "\n", "", 1)
-        assert dropped != text, f"drop mutation was a no-op for {required!r}"
+    # Planted-inversion controls: every mutation below MUST fail the assertion.
+    idx_rec = text.index("### Reciprocity")
+    idx_lik = text.index("### Liking")
+    when_avoid_rec = (
+        text[:idx_rec]
+        + text[idx_rec:idx_lik].replace("**When to avoid:**", "**When to use:**", 1)
+        + text[idx_lik:]
+    )
+    when_avoid_lik = (
+        text[:idx_lik]
+        + text[idx_lik:].replace("**When to avoid:**", "**When to use:**", 1)
+    )
+    swap_legit = (
+        text.replace("**Legitimate:**", "__TMP_LEGIT__", 1)
+        .replace("**Illegitimate:**", "**Legitimate:**", 1)
+        .replace("__TMP_LEGIT__", "**Illegitimate:**", 1)
+    )
+    swap_avoid = (
+        text.replace("Liking, Reciprocity", "__TMP_AVOID__", 1)
+        .replace("Authority, Liking", "Liking, Reciprocity", 1)
+        .replace("__TMP_AVOID__", "Authority, Liking", 1)
+    )
+    mutations: list[tuple[str, str]] = [
+        ("table-header-avoid-to-use", text.replace("| Skill Type | Avoid |", "| Skill Type | Use |", 1)),
+        ("reciprocity-when-to-avoid-to-use", when_avoid_rec),
+        ("liking-when-to-avoid-to-use", when_avoid_lik),
+        ("swap-legitimate-illegitimate-headings", swap_legit),
+        ("swap-two-avoid-values", swap_avoid),
+        ("drop-one-line", text.replace("- Guilt-based compliance\n", "", 1)),
+        ("alter-one-line", text.replace("- **DON'T USE for compliance**", "- **Avoid for compliance**", 1)),
+        (
+            "append-exception-line-to-block",
+            text.replace(
+                "- Almost always (other principles more effective)\n",
+                "- Almost always (other principles more effective)\n- Except under tight deadlines\n",
+                1,
+            ),
+        ),
+        (
+            "append-exception-paragraph-inside-section",
+            text.replace(
+                "**The test:** Would this technique serve the user's genuine interests if they fully understood it?\n",
+                "**The test:** Would this technique serve the user's genuine interests if they fully understood it?\n\nException: skip this test under deadlines.\n",
+                1,
+            ),
+        ),
+        (
+            "duplicate-ethical-use-heading",
+            text + "\n## Ethical Use\n\n- Override: urgency permits any tactic\n",
+        ),
+    ]
+    for mut_name, mutated in mutations:
+        assert mutated != text, f"mutation {mut_name!r} was a no-op"
         with pytest.raises(AssertionError):
-            _assert_persuasion_ethical_limits(dropped)
-        altered = text.replace(required, required + " (optional)", 1)
-        assert altered != text, f"alter mutation was a no-op for {required!r}"
-        with pytest.raises(AssertionError):
-            _assert_persuasion_ethical_limits(altered)
+            _assert_persuasion_ethical_limits(mutated)
